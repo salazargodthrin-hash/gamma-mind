@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from nvda_agent.options_analytics.walls import (
+from gamma_mind.options_analytics.walls import (
     WallsResult,
     PinningEstimate,
     compute_walls,
@@ -18,7 +18,7 @@ from nvda_agent.options_analytics.walls import (
     put_wall_support,
     iv_skew_slope,
 )
-from nvda_agent.schemas import OptionsChain
+from gamma_mind.schemas import OptionsChain
 from tests.conftest import make_chain, _FUTURE_EXPIRY
 
 
@@ -144,7 +144,9 @@ class TestOIWeightedExpectedClose:
 
 
 class TestTODOStubs:
-    def test_estimate_pinning_probability_returns_placeholder(self, options_chain):
+    """Verify that the previously-TODO functions now produce real values."""
+
+    def test_estimate_pinning_probability_returns_real_value(self, options_chain):
         result = estimate_pinning_probability(
             chain=options_chain,
             max_pain_strike=100.0,
@@ -155,10 +157,34 @@ class TestTODOStubs:
             iv_atm=0.40,
         )
         assert isinstance(result, PinningEstimate)
-        assert result.probability == -1.0  # sentinel: not computed
-        assert result.model_version == "TODO"
+        assert 0.0 <= result.probability <= 1.0, "probability must be in [0, 1]"
+        assert 0.0 <= result.confidence <= 1.0, "confidence must be in [0, 1]"
+        assert result.model_version == "v1.0-logit"
+        assert result.days_to_expiry == 5
 
-    def test_gamma_squeeze_v2_returns_placeholder(self):
+    def test_estimate_pinning_probability_high_when_at_max_pain(self, options_chain):
+        """Probability should be higher when price is at max pain."""
+        at_pain = estimate_pinning_probability(
+            chain=options_chain,
+            max_pain_strike=100.0,
+            current_price=100.0,
+            days_to_expiry=2,
+            atr_14=2.0,
+            net_gex=1000.0,
+            iv_atm=0.20,
+        )
+        far_away = estimate_pinning_probability(
+            chain=options_chain,
+            max_pain_strike=100.0,
+            current_price=115.0,
+            days_to_expiry=10,
+            atr_14=2.0,
+            net_gex=-1000.0,
+            iv_atm=0.60,
+        )
+        assert at_pain.probability > far_away.probability
+
+    def test_gamma_squeeze_v2_returns_real_probability(self):
         result = gamma_squeeze_probability_v2(
             net_gex=-500.0,
             gamma_flip_level=125.0,
@@ -169,10 +195,23 @@ class TestTODOStubs:
             iv_atm=0.45,
         )
         assert isinstance(result, dict)
-        assert result.get("squeeze_probability") == -1.0  # sentinel
-        assert "v2-TODO" in result.get("model_version", "")
+        assert 0.0 <= result["squeeze_probability"] <= 1.0
+        assert result["model_version"] == "v2.0"
+        assert "score_gex_regime" in result
 
-    def test_call_wall_magnetism_returns_zero_placeholder(self):
+    def test_gamma_squeeze_v2_high_conditions(self):
+        """All conditions satisfied → higher probability."""
+        high = gamma_squeeze_probability_v2(
+            net_gex=-500.0, gamma_flip_level=125.0, current_price=130.0,
+            call_wall_oi=80000, atr_14=4.0, trend_score=0.9, iv_atm=0.30,
+        )
+        low = gamma_squeeze_probability_v2(
+            net_gex=500.0, gamma_flip_level=150.0, current_price=130.0,
+            call_wall_oi=5000, atr_14=1.0, trend_score=-0.5, iv_atm=0.80,
+        )
+        assert high["squeeze_probability"] > low["squeeze_probability"]
+
+    def test_call_wall_magnetism_above_spot(self):
         result = call_wall_magnetism(
             call_wall_strike=140.0,
             current_price=130.0,
@@ -180,9 +219,19 @@ class TestTODOStubs:
             days_to_expiry=3,
             gamma_at_wall=0.02,
         )
-        assert result == 0.0  # placeholder
+        assert 0.0 <= result <= 1.0
 
-    def test_put_wall_support_returns_zero_placeholder(self):
+    def test_call_wall_magnetism_below_spot_zero(self):
+        result = call_wall_magnetism(
+            call_wall_strike=120.0,   # below spot
+            current_price=130.0,
+            call_wall_oi=25000,
+            days_to_expiry=3,
+            gamma_at_wall=0.02,
+        )
+        assert result == 0.0
+
+    def test_put_wall_support_below_spot(self):
         result = put_wall_support(
             put_wall_strike=120.0,
             current_price=130.0,
@@ -190,8 +239,53 @@ class TestTODOStubs:
             days_to_expiry=3,
             gamma_at_wall=0.015,
         )
-        assert result == 0.0  # placeholder
+        assert 0.0 <= result <= 1.0
 
-    def test_iv_skew_slope_returns_none_placeholder(self, options_chain):
+    def test_put_wall_support_above_spot_zero(self):
+        result = put_wall_support(
+            put_wall_strike=140.0,   # above spot
+            current_price=130.0,
+            put_wall_oi=20000,
+            days_to_expiry=3,
+            gamma_at_wall=0.015,
+        )
+        assert result == 0.0
+
+    def test_iv_skew_slope_returns_float(self, options_chain):
         result = iv_skew_slope(options_chain)
-        assert result is None  # placeholder
+        # May return None if chain lacks sufficient OTM contracts with IV
+        assert result is None or isinstance(result, float)
+
+    def test_iv_skew_slope_slope_sign(self):
+        """Typical equity put skew → slope should be negative."""
+        from gamma_mind.schemas import OptionContract, OptionType, OptionsChain
+        from datetime import date, datetime, timezone
+
+        spot = 130.0
+        exp = date(2025, 1, 17)
+        contracts = []
+        # OTM puts with high IV (put skew)
+        for strike, iv in [(115, 0.55), (120, 0.50), (125, 0.45)]:
+            contracts.append(OptionContract(
+                strike=float(strike), expiration=exp,
+                option_type=OptionType.PUT,
+                bid=1.0, ask=1.2, last=1.1,
+                open_interest=100, iv=iv,
+                underlying_price=spot,
+            ))
+        # OTM calls with lower IV
+        for strike, iv in [(135, 0.35), (140, 0.30), (145, 0.25)]:
+            contracts.append(OptionContract(
+                strike=float(strike), expiration=exp,
+                option_type=OptionType.CALL,
+                bid=1.0, ask=1.2, last=1.1,
+                open_interest=100, iv=iv,
+                underlying_price=spot,
+            ))
+        chain = OptionsChain(
+            symbol="TEST", as_of=datetime.now(tz=timezone.utc),
+            underlying_price=spot, contracts=contracts, expirations=[exp],
+        )
+        slope = iv_skew_slope(chain)
+        assert slope is not None
+        assert slope < 0, f"Expected negative slope (put skew), got {slope}"

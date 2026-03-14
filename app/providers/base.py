@@ -18,7 +18,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Optional, Protocol, runtime_checkable
 
-from nvda_agent.schemas import OHLCVBar, OptionsChain, Timeframe
+from gamma_mind.schemas import OHLCVBar, OptionsChain, Timeframe
 
 
 # ---------------------------------------------------------------------------

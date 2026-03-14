@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from nvda_agent.forecast.engine import (
+from gamma_mind.forecast.engine import (
     _technical_score,
     _options_score,
     _bias_from_score,
@@ -15,7 +15,7 @@ from nvda_agent.forecast.engine import (
     _days_to_next_friday,
     run_forecast,
 )
-from nvda_agent.schemas import (
+from gamma_mind.schemas import (
     Bias,
     GammaExposure,
     MarketRegime,
@@ -202,7 +202,7 @@ class TestFridayRange:
 
 class TestRunForecast:
     def test_returns_forecast_result(self, technical_signals, market_regime):
-        from nvda_agent.technical.levels import find_levels
+        from gamma_mind.technical.levels import find_levels
 
         levels = find_levels(make_daily_bars(252))
         result = run_forecast(
@@ -217,7 +217,7 @@ class TestRunForecast:
         assert -1.0 <= result.composite_score <= 1.0
 
     def test_weights_must_sum_to_one(self, technical_signals, market_regime):
-        from nvda_agent.technical.levels import find_levels
+        from gamma_mind.technical.levels import find_levels
 
         levels = find_levels(make_daily_bars(252))
         with pytest.raises(ValueError, match="sum to 1.0"):
@@ -233,7 +233,7 @@ class TestRunForecast:
             )
 
     def test_friday_range_is_ordered(self, technical_signals, market_regime):
-        from nvda_agent.technical.levels import find_levels
+        from gamma_mind.technical.levels import find_levels
 
         levels = find_levels(make_daily_bars(252))
         result = run_forecast(
@@ -251,7 +251,7 @@ class TestRunForecast:
     def test_key_levels_include_max_pain_when_provided(
         self, technical_signals, market_regime
     ):
-        from nvda_agent.technical.levels import find_levels
+        from gamma_mind.technical.levels import find_levels
 
         mp = MaxPainResult(
             as_of=datetime.now(tz=timezone.utc),

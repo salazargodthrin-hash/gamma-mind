@@ -89,22 +89,22 @@ The **provider registry** (`app/providers/registry.py`) inspects environment var
 
 ---
 
-### 3. Tradier (free sandbox / paid live — TODO stub)
+### 3. Databento (usage-based pricing — implemented)
 
 | Property | Value |
 |---|---|
-| Credentials | `TRADIER_API_KEY` in `.env` |
-| Sandbox flag | `TRADIER_SANDBOX=true` (default) — points to `sandbox.tradier.com` |
-| Data types | Options chain with **live server-side Greeks** |
-| Rate limits | Sandbox: unlimited; live: per-plan |
-| Status | **TODO — stub in `app/providers/tradier_provider.py`** |
+| Credentials | `DATABENTO_API_KEY` in `.env` |
+| Dataset | `OPRA.PILLAR` — all US equity options via the OPRA consolidated feed |
+| Data types | Options definitions (strike, expiry, option type) + daily OHLCV + open interest |
+| Rate limits | Usage-based pricing; new accounts receive $125 in free credits |
+| Status | **Implemented in `app/providers/databento_provider.py`** |
 
-**Provider class (not yet implemented):**
-- `TradierOptionsProvider` — implements `OptionsProvider`
+**Provider class:**
+- `DatabentoOptionsProvider` — implements `OptionsProvider`
 
-**Key advantage:** Live Greeks and real-time bid/ask spreads without Polygon pricing. Good complement: use yfinance for OHLCV, Tradier for options Greeks.
+**Key advantage:** Full OPRA options coverage with historical time-travel via date ranges — the same code path works for live data and backtesting. Greeks are not provided by Databento; Black-Scholes is applied downstream.
 
-**When active:** Registry selects Tradier when `TRADIER_API_KEY` is set and `TRADIER_SANDBOX` is configured.
+**When active:** Registry selects Databento when `DATABENTO_API_KEY` is set and `POLYGON_API_KEY` is not set.
 
 ---
 
@@ -136,7 +136,7 @@ The **provider registry** (`app/providers/registry.py`) inspects environment var
 
 **Model selection:**
 - Override via `AGENT_ORCHESTRATOR_MODEL` and `AGENT_SPECIALIST_MODEL` env vars.
-- Defaults are set in `src/nvda_agent/config.py` and documented in `.env.example`.
+- Defaults are set in `src/gamma_mind/config.py` and documented in `.env.example`.
 
 ---
 
@@ -146,7 +146,7 @@ The registry (`app/providers/registry.py`) applies this priority order:
 
 ```
 OHLCV:    Polygon (if POLYGON_API_KEY set) → yfinance (always available)
-Options:  Tradier (if TRADIER_API_KEY set) → Polygon (if key set) → yfinance
+Options:  Polygon (if POLYGON_API_KEY set) → Databento (if DATABENTO_API_KEY set) → yfinance
 Rate:     FRED (if FRED_API_KEY set)       → yfinance ^IRX       → config default
 ```
 
@@ -154,7 +154,7 @@ When running `python -m app analyze`, the registry is invoked once at startup an
 
 ```python
 from app.providers.yfinance_provider import YFinanceOHLCVProvider, YFinanceOptionsProvider, YFinanceRateProvider
-from nvda_agent.multi_agent.orchestrator import MultiAgentOrchestrator
+from gamma_mind.multi_agent.orchestrator import MultiAgentOrchestrator
 
 orchestrator = MultiAgentOrchestrator(
     ohlcv_provider=YFinanceOHLCVProvider(),
@@ -181,7 +181,7 @@ The multi-agent orchestrator catches `DataUnavailableError` at each tool call an
 
 ## Internal schema normalisation
 
-### `OHLCVBar` (Pydantic model in `src/nvda_agent/schemas.py`)
+### `OHLCVBar` (Pydantic model in `src/gamma_mind/schemas.py`)
 
 ```
 ts:     datetime  (UTC-aware)
@@ -194,7 +194,7 @@ volume: float
 
 All timestamps are normalised to UTC-aware `datetime` objects at ingestion time. yfinance returns tz-localised timestamps; the provider normalises them before constructing `OHLCVBar`.
 
-### `OptionsChain` (Pydantic model in `src/nvda_agent/schemas.py`)
+### `OptionsChain` (Pydantic model in `src/gamma_mind/schemas.py`)
 
 ```
 symbol:           str
@@ -254,8 +254,8 @@ Where: `S` = spot, `K` = strike, `r` = risk-free rate, `σ` = implied volatility
 | Data | Primary | Fallback 1 | Fallback 2 | Fallback 3 |
 |---|---|---|---|---|
 | OHLCV | Polygon | yfinance | — | Error → technical-only mode |
-| Options chain | Tradier | Polygon | yfinance | Error → options section omitted |
-| Greeks | Server (Tradier/Polygon) | Black-Scholes (local) | — | Zero-IV rows excluded |
+| Options chain | Polygon | Databento | yfinance | Error → options section omitted |
+| Greeks | Server (Polygon) | Black-Scholes (local) | — | Zero-IV rows excluded |
 | Risk-free rate | FRED | yfinance ^IRX | Config default (0.05) | — |
 | Claude models | Anthropic API | — | — | Deterministic pipeline |
 

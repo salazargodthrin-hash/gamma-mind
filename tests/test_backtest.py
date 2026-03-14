@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from nvda_agent.backtest.engine import (
+from gamma_mind.backtest.engine import (
     _actual_bias,
     _bars_up_to,
     _find_close_on,
@@ -15,7 +15,7 @@ from nvda_agent.backtest.engine import (
     _monday_of_week,
     _simulate_week,
 )
-from nvda_agent.schemas import Bias, OHLCVBar
+from gamma_mind.schemas import Bias, OHLCVBar
 from tests.conftest import make_bar, make_daily_bars
 
 

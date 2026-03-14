@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from nvda_agent.report.generator import (
+from gamma_mind.report.generator import (
     generate_report,
     _section_market_regime,
     _section_technical_trend,
@@ -26,7 +26,7 @@ from nvda_agent.report.generator import (
     _regime_interpretation,
     _confidence_bar,
 )
-from nvda_agent.schemas import (
+from gamma_mind.schemas import (
     AgentReport,
     Bias,
     ForecastResult,
@@ -40,11 +40,11 @@ from nvda_agent.schemas import (
     WallsAnalysis,
 )
 from tests.conftest import make_chain, make_daily_bars, _FUTURE_EXPIRY
-from nvda_agent.technical.indicators import compute_signals
-from nvda_agent.options_analytics.greeks import enrich_chain
-from nvda_agent.options_analytics.max_pain import compute_max_pain
-from nvda_agent.options_analytics.gamma_exposure import compute_gex
-from nvda_agent.options_analytics.walls import compute_walls
+from gamma_mind.technical.indicators import compute_signals
+from gamma_mind.options_analytics.greeks import enrich_chain
+from gamma_mind.options_analytics.max_pain import compute_max_pain
+from gamma_mind.options_analytics.gamma_exposure import compute_gex
+from gamma_mind.options_analytics.walls import compute_walls
 
 
 # ---------------------------------------------------------------------------
@@ -524,17 +524,17 @@ class TestInterpretiveHelpers:
         assert len(result) > 0
 
     def test_rsi_overbought(self):
-        from nvda_agent.schemas import TechnicalSignals
+        from gamma_mind.schemas import TechnicalSignals
         sig = TechnicalSignals(as_of=datetime.now(tz=timezone.utc), close=130.0, rsi_14=78.0)
         assert "overbought" in _rsi_reading(sig).lower()
 
     def test_rsi_oversold(self):
-        from nvda_agent.schemas import TechnicalSignals
+        from gamma_mind.schemas import TechnicalSignals
         sig = TechnicalSignals(as_of=datetime.now(tz=timezone.utc), close=130.0, rsi_14=22.0)
         assert "oversold" in _rsi_reading(sig).lower()
 
     def test_rsi_neutral(self):
-        from nvda_agent.schemas import TechnicalSignals
+        from gamma_mind.schemas import TechnicalSignals
         sig = TechnicalSignals(as_of=datetime.now(tz=timezone.utc), close=130.0, rsi_14=50.0)
         assert "neutral" in _rsi_reading(sig).lower()
 

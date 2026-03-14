@@ -11,16 +11,16 @@ from pathlib import Path
 
 import pytest
 
-from nvda_agent.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
-from nvda_agent.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
-from nvda_agent.multi_agent.schemas.market_data import DataQualityReport, MarketDataReport
-from nvda_agent.multi_agent.schemas.options import OptionsFlowReport, OptionsInterpretation, OptionsSnapshot
-from nvda_agent.multi_agent.schemas.plan import AgentPlan, EvidenceItem, NextStepType
-from nvda_agent.multi_agent.schemas.positioning import MMPositioningReport, PositioningModel
-from nvda_agent.multi_agent.schemas.risk import RiskFlag, RiskFlagType, RiskReport, RiskSeverity
-from nvda_agent.multi_agent.schemas.session import AnalysisSession, DisagreementRecord, DisagreementType
-from nvda_agent.multi_agent.schemas.technical import TechnicalInterpretation, TechnicalReport, TechnicalSignalSet
-from nvda_agent.multi_agent.schemas.memory import (
+from gamma_mind.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
+from gamma_mind.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
+from gamma_mind.multi_agent.schemas.market_data import DataQualityReport, MarketDataReport
+from gamma_mind.multi_agent.schemas.options import OptionsFlowReport, OptionsInterpretation, OptionsSnapshot
+from gamma_mind.multi_agent.schemas.plan import AgentPlan, EvidenceItem, NextStepType
+from gamma_mind.multi_agent.schemas.positioning import MMPositioningReport, PositioningModel
+from gamma_mind.multi_agent.schemas.risk import RiskFlag, RiskFlagType, RiskReport, RiskSeverity
+from gamma_mind.multi_agent.schemas.session import AnalysisSession, DisagreementRecord, DisagreementType
+from gamma_mind.multi_agent.schemas.technical import TechnicalInterpretation, TechnicalReport, TechnicalSignalSet
+from gamma_mind.multi_agent.schemas.memory import (
     AgentHypothesis,
     AgentOutputSummary,
     AnalysisMemory,
@@ -30,8 +30,8 @@ from nvda_agent.multi_agent.schemas.memory import (
     TechnicalLevels,
     UnresolvedQuestion,
 )
-from nvda_agent.multi_agent.memory_store import MemoryStore
-from nvda_agent.multi_agent.schemas.orchestration import ConclusionSet
+from gamma_mind.multi_agent.memory_store import MemoryStore
+from gamma_mind.multi_agent.schemas.orchestration import ConclusionSet
 
 
 # ---------------------------------------------------------------------------
@@ -690,7 +690,7 @@ class TestSessionIntegration:
     def fake_result(self):
         """Build an OrchestrationResult using fake providers (no network)."""
         from tests.conftest import make_daily_bars, make_chain
-        from nvda_agent.multi_agent.orchestrator import MultiAgentOrchestrator
+        from gamma_mind.multi_agent.orchestrator import MultiAgentOrchestrator
 
         class _OHLCV:
             def fetch_bars(self, symbol, ticker, lookback_days=90):

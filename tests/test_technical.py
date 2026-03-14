@@ -7,7 +7,7 @@ from datetime import date, datetime, timezone
 import numpy as np
 import pytest
 
-from nvda_agent.technical.indicators import (
+from gamma_mind.technical.indicators import (
     ema,
     rsi,
     macd,
@@ -18,9 +18,9 @@ from nvda_agent.technical.indicators import (
     compute_signals,
     _series,
 )
-from nvda_agent.technical.levels import find_levels
-from nvda_agent.technical.regime import classify_regime
-from nvda_agent.schemas import OHLCVBar
+from gamma_mind.technical.levels import find_levels
+from gamma_mind.technical.regime import classify_regime
+from gamma_mind.schemas import OHLCVBar
 from tests.conftest import make_daily_bars, make_bar
 
 

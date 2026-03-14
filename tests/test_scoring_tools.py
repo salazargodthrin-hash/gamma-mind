@@ -14,7 +14,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from nvda_agent.multi_agent.tools.analytics import (
+from gamma_mind.multi_agent.tools.analytics import (
     AggregateForecastSignalsTool,
     AssessDataQualityTool,
     ComputePositioningMetricsTool,
@@ -236,7 +236,7 @@ class TestAggregateForecastSignalsTool:
             mm_confidence=0.0,
         )
         # Should be 0.40 * magnitude("bullish")
-        from nvda_agent.multi_agent.schemas.base import AgentSignal
+        from gamma_mind.multi_agent.schemas.base import AgentSignal
         expected = 0.40 * AgentSignal("bullish").magnitude()
         assert data["composite_score"] == pytest.approx(expected, abs=1e-6)
 

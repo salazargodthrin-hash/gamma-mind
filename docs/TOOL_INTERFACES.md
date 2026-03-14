@@ -8,7 +8,7 @@ module directly.
 
 ## Tool system overview
 
-Every tool is a class that inherits from `BaseTool` (`src/nvda_agent/multi_agent/tools/base.py`).
+Every tool is a class that inherits from `BaseTool` (`src/gamma_mind/multi_agent/tools/base.py`).
 The `ToolRegistry` enforces access control: a tool call is rejected if the calling
 agent's name is not in the tool's `_allowed_agents` frozenset.
 
@@ -30,7 +30,7 @@ decides how to handle the gap (log to reasoning trace, use fallback, skip metric
 
 ## Market data tools
 
-Source file: `src/nvda_agent/multi_agent/tools/market.py`
+Source file: `src/gamma_mind/multi_agent/tools/market.py`
 
 ### `fetch_ohlcv`
 
@@ -145,7 +145,7 @@ source: str     — "fred" | "yfinance_irx" | "config_default"
 
 ## Technical analytics tools
 
-Source file: `src/nvda_agent/multi_agent/tools/analytics.py`
+Source file: `src/gamma_mind/multi_agent/tools/analytics.py`
 
 ### `compute_technical_indicators`
 

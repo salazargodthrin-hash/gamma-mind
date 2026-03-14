@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from nvda_agent.agent.views import (
+from gamma_mind.agent.views import (
     AnalystView,
     DebateRecord,
     ResearchNote,

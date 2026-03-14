@@ -7,15 +7,15 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from nvda_agent.options_analytics.greeks import (
+from gamma_mind.options_analytics.greeks import (
     BSResult,
     black_scholes,
     enrich_chain,
     atm_iv,
 )
-from nvda_agent.options_analytics.max_pain import compute_max_pain
-from nvda_agent.options_analytics.gamma_exposure import compute_gex
-from nvda_agent.schemas import OptionType, OptionsChain
+from gamma_mind.options_analytics.max_pain import compute_max_pain
+from gamma_mind.options_analytics.gamma_exposure import compute_gex
+from gamma_mind.schemas import OptionType, OptionsChain
 
 
 # ---------------------------------------------------------------------------
@@ -176,20 +176,20 @@ class TestMaxPain:
 
 class TestGammaExposure:
     def test_returns_result_after_enrichment(self, options_chain):
-        from nvda_agent.options_analytics.greeks import enrich_chain
+        from gamma_mind.options_analytics.greeks import enrich_chain
         enriched = enrich_chain(options_chain, risk_free_rate=0.05)
         result = compute_gex(enriched)
         assert result is not None
 
     def test_net_gex_equals_sum(self, options_chain):
-        from nvda_agent.options_analytics.greeks import enrich_chain
+        from gamma_mind.options_analytics.greeks import enrich_chain
         enriched = enrich_chain(options_chain, risk_free_rate=0.05)
         result = compute_gex(enriched)
         assert result is not None
         assert abs(result.net_gex - (result.total_call_gex + result.total_put_gex)) < 0.001
 
     def test_squeeze_risk_in_range(self, options_chain):
-        from nvda_agent.options_analytics.greeks import enrich_chain
+        from gamma_mind.options_analytics.greeks import enrich_chain
         enriched = enrich_chain(options_chain, risk_free_rate=0.05)
         result = compute_gex(enriched)
         assert result is not None

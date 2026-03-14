@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from nvda_agent.agent.tools import (
+from gamma_mind.agent.tools import (
     ANALYST_TOOL_MAP,
     COMPUTE_GEX,
     COMPUTE_MAX_PAIN,

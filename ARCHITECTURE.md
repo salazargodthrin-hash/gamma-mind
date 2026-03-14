@@ -1,4 +1,4 @@
-# Multi-Agent Architecture — NVDA Research System
+# Multi-Agent Architecture — GammaMind
 
 > **Educational/research use only. Not financial advice.**
 
@@ -636,7 +636,7 @@ Report structure:
 ### Package Location
 
 ```
-src/nvda_agent/multi_agent/
+src/gamma_mind/multi_agent/
   schemas/
     base.py         — EpistemicLabel, ConfidenceScore, AgentSignal, BaseAgentOutput
     session.py      — AnalysisSession, DisagreementRecord, AgentExecutionEntry
@@ -671,11 +671,11 @@ src/nvda_agent/multi_agent/
 
 ### Relationship to Phase 1 Agent System
 
-The Phase 1 system (`src/nvda_agent/agent/`) is preserved as-is and continues to serve as:
+The Phase 1 system (`src/gamma_mind/agent/`) is preserved as-is and continues to serve as:
 - The fallback when no `ANTHROPIC_API_KEY` is set
 - The backend for the existing `analyze` and `weekly-close` CLI commands
 
-The multi-agent system (`src/nvda_agent/multi_agent/`) is a separate, more structured architecture that:
+The multi-agent system (`src/gamma_mind/multi_agent/`) is a separate, more structured architecture that:
 - Uses `AnalysisSession` as shared state instead of passing dicts
 - Has stricter agent boundaries with FACT/INFERENCE/RECOMMENDATION separation
 - Has typed schemas for every inter-agent message
@@ -686,8 +686,8 @@ The multi-agent system (`src/nvda_agent/multi_agent/`) is a separate, more struc
 ### Running
 
 ```python
-from nvda_agent.multi_agent import MultiAgentOrchestrator, build_tool_registry
-from nvda_agent.agent.llm_provider import AnthropicLLMProvider
+from gamma_mind.multi_agent import MultiAgentOrchestrator, build_tool_registry
+from gamma_mind.agent.llm_provider import AnthropicLLMProvider
 
 registry = build_tool_registry()          # wires up all tools with providers
 llm = AnthropicLLMProvider(api_key)

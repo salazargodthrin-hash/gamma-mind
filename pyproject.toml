@@ -1,10 +1,10 @@
 [project]
-name = "nvda-agent"
+name = "gamma-mind"
 version = "0.1.0"
-description = "Short-term NVDA trading research agent (educational/research use only)"
+description = "GammaMind — options-aware equity research agent (educational/research use only)"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "nvda-agent" }]
+authors = [{ name = "GammaMind" }]
 dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
@@ -27,9 +27,12 @@ dev = [
     "ruff>=0.4",
     "mypy>=1.10",
 ]
+databento = [
+    "databento>=0.35",
+]
 
 [project.scripts]
-nvda-agent = "nvda_agent.cli:app"
+gamma-mind = "gamma_mind.cli:app"
 # python -m app is the primary entry point; no script alias needed.
 # Run: python -m app analyze --ticker NVDA --horizon 10d
 
@@ -38,13 +41,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-# Include both the core library (src/nvda_agent) and the app layer.
-packages = ["src/nvda_agent", "app"]
+# Include both the core library (src/gamma_mind) and the app layer.
+packages = ["src/gamma_mind", "app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Both src/ and project root must be on PYTHONPATH so that
-# 'import nvda_agent' and 'import app' both resolve correctly.
+# 'import gamma_mind' and 'import app' both resolve correctly.
 pythonpath = ["src", "."]
 
 [tool.ruff]

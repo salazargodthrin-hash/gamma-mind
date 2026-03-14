@@ -10,7 +10,7 @@ import pytest
 
 from app.orchestrator import AnalysisOrchestrator
 from app.providers.base import DataUnavailableError
-from nvda_agent.schemas import AgentReport, ForecastResult, OHLCVBar, OptionsChain, Timeframe
+from gamma_mind.schemas import AgentReport, ForecastResult, OHLCVBar, OptionsChain, Timeframe
 from tests.conftest import make_chain, make_daily_bars
 
 

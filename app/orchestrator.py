@@ -35,19 +35,19 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-from nvda_agent.options_analytics import compute_gex, compute_max_pain, enrich_chain
-from nvda_agent.options_analytics.greeks import atm_iv
-from nvda_agent.options_analytics.walls import compute_walls, oi_skew, oi_weighted_expected_close
-from nvda_agent.forecast.engine import run_forecast
-from nvda_agent.schemas import (
+from gamma_mind.options_analytics import compute_gex, compute_max_pain, enrich_chain
+from gamma_mind.options_analytics.greeks import atm_iv
+from gamma_mind.options_analytics.walls import compute_walls, oi_skew, oi_weighted_expected_close
+from gamma_mind.forecast.engine import run_forecast
+from gamma_mind.schemas import (
     AgentReport,
     ForecastResult,
     OHLCVBar,
     Timeframe,
     WallsAnalysis,
 )
-from nvda_agent.strategy.engine import suggest_strategies
-from nvda_agent.technical import classify_regime, compute_signals, find_levels
+from gamma_mind.strategy.engine import suggest_strategies
+from gamma_mind.technical import classify_regime, compute_signals, find_levels
 
 from app.providers.base import OHLCVProvider, OptionsProvider, RateProvider
 from app.providers.registry import (
@@ -76,7 +76,7 @@ class AnalysisOrchestrator:
         # Override any provider for testing or to use a premium data source:
         orch = AnalysisOrchestrator(
             ohlcv_provider=MyCustomOHLCVProvider(),
-            options_provider=PolygonOptionsProvider(),
+            options_provider=PolygonOptionsProvider(api_key="..."),
         )
     """
 

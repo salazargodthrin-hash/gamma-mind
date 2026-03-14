@@ -8,14 +8,14 @@ from typing import Any
 
 import pytest
 
-from nvda_agent.agent.orchestrator import (
+from gamma_mind.agent.orchestrator import (
     ResearchOrchestrator,
     _agent_report_to_research_note,
     _note_from_views_heuristic,
     _note_to_minimal_forecast,
 )
-from nvda_agent.agent.views import AnalystView, DebateRecord, ResearchNote, UncertaintyLevel
-from nvda_agent.schemas import (
+from gamma_mind.agent.views import AnalystView, DebateRecord, ResearchNote, UncertaintyLevel
+from gamma_mind.schemas import (
     Bias,
     ForecastResult,
     MarketRegime,
@@ -73,7 +73,7 @@ class FakeOHLCVProvider:
 
 class FakeOptionsProvider:
     def fetch_chain(self, symbol, expiration=None, max_expirations=4):
-        from nvda_agent.schemas import OptionContract, OptionType
+        from gamma_mind.schemas import OptionContract, OptionType
 
         contract = OptionContract(
             strike=100.0,
@@ -390,7 +390,7 @@ class TestNoteToMinimalForecast:
 
 class TestAgentReportToResearchNote:
     def _make_report(self):
-        from nvda_agent.schemas import AgentReport
+        from gamma_mind.schemas import AgentReport
 
         signals = TechnicalSignals(
             as_of=datetime.now(tz=timezone.utc), close=100.0

@@ -6,13 +6,13 @@ from dataclasses import dataclass
 
 import pytest
 
-from nvda_agent.agent.debate import (
+from gamma_mind.agent.debate import (
     _themes_overlap,
     _truncate,
     detect_contradictions,
     run_debate,
 )
-from nvda_agent.agent.views import AnalystView, DebateRecord
+from gamma_mind.agent.views import AnalystView, DebateRecord
 
 
 # ---------------------------------------------------------------------------

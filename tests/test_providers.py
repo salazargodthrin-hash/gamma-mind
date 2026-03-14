@@ -15,14 +15,14 @@ from app.providers.base import (
     OptionsProvider,
     RateProvider,
 )
+from app.providers.databento_provider import DatabentoOptionsProvider
 from app.providers.polygon_provider import PolygonOHLCVProvider, PolygonOptionsProvider
-from app.providers.tradier_provider import TradierOptionsProvider
 from app.providers.yfinance_provider import (
     YFinanceOHLCVProvider,
     YFinanceOptionsProvider,
     YFinanceRateProvider,
 )
-from nvda_agent.schemas import OHLCVBar, OptionsChain, Timeframe
+from gamma_mind.schemas import OHLCVBar, OptionsChain, Timeframe
 from tests.conftest import make_chain, make_daily_bars
 
 
@@ -49,27 +49,33 @@ class TestProtocolConformance:
     def test_polygon_options_is_options_provider(self):
         assert isinstance(PolygonOptionsProvider(), OptionsProvider)
 
-    def test_tradier_options_is_options_provider(self):
-        assert isinstance(TradierOptionsProvider(), OptionsProvider)
+    def test_databento_options_is_options_provider(self):
+        assert isinstance(DatabentoOptionsProvider(api_key="dummy"), OptionsProvider)
 
 
 # ---------------------------------------------------------------------------
-# Stub providers raise NotImplementedError
+# Providers without credentials fail fast
 # ---------------------------------------------------------------------------
 
 
 class TestStubProviders:
     def test_polygon_ohlcv_raises(self):
-        with pytest.raises(NotImplementedError):
+        with pytest.raises(CredentialsMissingError):
             PolygonOHLCVProvider().fetch_bars("NVDA", Timeframe.DAILY)
 
     def test_polygon_options_raises(self):
-        with pytest.raises(NotImplementedError):
+        with pytest.raises(CredentialsMissingError):
             PolygonOptionsProvider().fetch_chain("NVDA")
 
-    def test_tradier_options_raises(self):
-        with pytest.raises(NotImplementedError):
-            TradierOptionsProvider().fetch_chain("NVDA")
+    def test_databento_options_raises_import_error_without_sdk(self):
+        """DatabentoOptionsProvider raises ImportError when databento package is absent."""
+        import sys
+        from unittest.mock import patch
+
+        provider = DatabentoOptionsProvider(api_key="dummy")
+        with patch.dict(sys.modules, {"databento": None}):
+            with pytest.raises(ImportError):
+                provider.fetch_chain("NVDA")
 
 
 # ---------------------------------------------------------------------------
@@ -80,7 +86,7 @@ class TestStubProviders:
 class TestRegistry:
     def test_no_api_key_selects_yfinance_ohlcv(self):
         from app.providers.registry import build_ohlcv_provider
-        from nvda_agent.config import settings
+        from gamma_mind.config import settings
 
         original = settings.polygon_api_key
         settings.polygon_api_key = ""
@@ -92,22 +98,22 @@ class TestRegistry:
 
     def test_no_api_key_selects_yfinance_options(self):
         from app.providers.registry import build_options_provider
-        from nvda_agent.config import settings
+        from gamma_mind.config import settings
 
         orig_poly = settings.polygon_api_key
-        orig_tradier = settings.tradier_api_key
+        orig_databento = settings.databento_api_key
         settings.polygon_api_key = ""
-        settings.tradier_api_key = ""
+        settings.databento_api_key = ""
         try:
             provider = build_options_provider()
             assert isinstance(provider, YFinanceOptionsProvider)
         finally:
             settings.polygon_api_key = orig_poly
-            settings.tradier_api_key = orig_tradier
+            settings.databento_api_key = orig_databento
 
     def test_polygon_key_selects_polygon_provider(self):
         from app.providers.registry import build_ohlcv_provider
-        from nvda_agent.config import settings
+        from gamma_mind.config import settings
 
         original = settings.polygon_api_key
         settings.polygon_api_key = "test-key-12345"
@@ -188,3 +194,26 @@ class TestYFinanceOptionsProvider:
         with patch("app.providers.yfinance_provider.OptionsChainFetcher", return_value=_FakeFetcher()):
             with pytest.raises(DataUnavailableError):
                 provider.fetch_chain("NVDA")
+
+
+class TestOptionsChainFetcherCompatibility:
+    def test_fetch_falls_back_to_yfinance_when_paid_providers_are_unset(self):
+        from gamma_mind.config import settings
+        from gamma_mind.market_data.options_chain import OptionsChainFetcher
+
+        original_polygon = settings.polygon_api_key
+        original_databento = settings.databento_api_key
+        settings.polygon_api_key = ""
+        settings.databento_api_key = ""
+        try:
+            with patch(
+                "gamma_mind.market_data.options_chain._fetch_yfinance",
+                return_value=make_chain(),
+            ) as fetch_yfinance:
+                chain = OptionsChainFetcher("NVDA").fetch()
+        finally:
+            settings.polygon_api_key = original_polygon
+            settings.databento_api_key = original_databento
+
+        fetch_yfinance.assert_called_once_with("NVDA", max_expirations=4)
+        assert isinstance(chain, OptionsChain)

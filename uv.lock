@@ -730,7 +730,7 @@ wheels = [
 ]
 
 [[package]]
-name = "nvda-agent"
+name = "gamma-mind"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from nvda_agent.schemas import (
+from gamma_mind.schemas import (
     Bias,
     GammaExposure,
     MarketRegime,
@@ -153,6 +153,6 @@ def market_regime() -> MarketRegime:
 
 @pytest.fixture
 def technical_signals(daily_bars) -> TechnicalSignals:
-    from nvda_agent.technical.indicators import compute_signals
+    from gamma_mind.technical.indicators import compute_signals
 
     return compute_signals(daily_bars)

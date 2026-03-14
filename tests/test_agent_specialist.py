@@ -9,10 +9,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nvda_agent.agent.specialist import SpecialistAgent, _fallback_view
-from nvda_agent.agent.tool_runner import ToolRunner
-from nvda_agent.agent.views import AnalystView
-from nvda_agent.schemas import (
+from gamma_mind.agent.specialist import SpecialistAgent, _fallback_view
+from gamma_mind.agent.tool_runner import ToolRunner
+from gamma_mind.agent.views import AnalystView
+from gamma_mind.schemas import (
     OHLCVBar,
     OptionsChain,
     Timeframe,
@@ -88,7 +88,7 @@ class FakeOHLCVProvider:
 
 class FakeOptionsProvider:
     def fetch_chain(self, symbol, expiration=None, max_expirations=4):
-        from nvda_agent.schemas import OptionContract, OptionType, OptionsChain
+        from gamma_mind.schemas import OptionContract, OptionType, OptionsChain
 
         contract = OptionContract(
             strike=100.0,

@@ -11,21 +11,21 @@ from unittest.mock import MagicMock
 import pytest
 
 from tests.conftest import make_chain, make_daily_bars
-from nvda_agent.multi_agent.disagreement.consensus import ConsensusEngine
-from nvda_agent.multi_agent.disagreement.detector import DisagreementDetector
-from nvda_agent.multi_agent.disagreement.resolver import DisagreementResolver
-from nvda_agent.multi_agent.orchestrator import MultiAgentOrchestrator, build_tool_registry
-from nvda_agent.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
-from nvda_agent.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
-from nvda_agent.multi_agent.schemas.options import OptionsFlowReport, OptionsInterpretation, OptionsSnapshot
-from nvda_agent.multi_agent.schemas.positioning import MMPositioningReport, PositioningModel
-from nvda_agent.multi_agent.schemas.session import AnalysisSession, DisagreementRecord, DisagreementType
-from nvda_agent.multi_agent.schemas.technical import (
+from gamma_mind.multi_agent.disagreement.consensus import ConsensusEngine
+from gamma_mind.multi_agent.disagreement.detector import DisagreementDetector
+from gamma_mind.multi_agent.disagreement.resolver import DisagreementResolver
+from gamma_mind.multi_agent.orchestrator import MultiAgentOrchestrator, build_tool_registry
+from gamma_mind.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
+from gamma_mind.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
+from gamma_mind.multi_agent.schemas.options import OptionsFlowReport, OptionsInterpretation, OptionsSnapshot
+from gamma_mind.multi_agent.schemas.positioning import MMPositioningReport, PositioningModel
+from gamma_mind.multi_agent.schemas.session import AnalysisSession, DisagreementRecord, DisagreementType
+from gamma_mind.multi_agent.schemas.technical import (
     TechnicalInterpretation,
     TechnicalReport,
     TechnicalSignalSet,
 )
-from nvda_agent.multi_agent.schemas.validation import AgreementPoint, ConflictPoint, ValidationReport
+from gamma_mind.multi_agent.schemas.validation import AgreementPoint, ConflictPoint, ValidationReport
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +284,7 @@ class TestConsensusEngine:
         session = _make_session()
         # Use high raw conf; ConfidenceScore.adjusted will reduce it but still above 0.60
         # when evidence_weight, signal_alignment, data_quality are all 1.0
-        from nvda_agent.multi_agent.schemas.base import ConfidenceScore
+        from gamma_mind.multi_agent.schemas.base import ConfidenceScore
         high_conf = ConfidenceScore(value=0.90, evidence_weight=1.0, signal_alignment=1.0, data_quality=1.0)
         ta = _make_tech(AgentSignal.BULLISH, conf=0.75)
         ta.confidence = high_conf

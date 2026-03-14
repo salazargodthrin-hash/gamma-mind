@@ -8,7 +8,7 @@ Limitations vs paid providers:
     - Greeks are NOT provided; they are computed via Black-Scholes after fetch.
     - Intraday history limited to 60 days (15m) or 30 days (5m).
     - No historical options data (cannot backtest options signals without a
-      paid source such as Polygon.io or Tradier).
+      paid source such as Polygon.io or Databento).
 """
 
 from __future__ import annotations
@@ -17,11 +17,11 @@ import logging
 from datetime import date
 from typing import Optional
 
-from nvda_agent.market_data.ohlcv import OHLCVFetcher
-from nvda_agent.market_data.ohlcv import fetch_context_bars as _fetch_context
-from nvda_agent.market_data.ohlcv import get_risk_free_rate as _get_rfr
-from nvda_agent.market_data.options_chain import OptionsChainFetcher
-from nvda_agent.schemas import OHLCVBar, OptionsChain, Timeframe
+from gamma_mind.market_data.ohlcv import OHLCVFetcher
+from gamma_mind.market_data.ohlcv import fetch_context_bars as _fetch_context
+from gamma_mind.market_data.ohlcv import get_risk_free_rate as _get_rfr
+from gamma_mind.market_data.options_chain import OptionsChainFetcher
+from gamma_mind.schemas import OHLCVBar, OptionsChain, Timeframe
 
 from .base import DataUnavailableError
 

@@ -8,18 +8,18 @@ from __future__ import annotations
 
 import pytest
 
-from nvda_agent.multi_agent.agent_specs import (
+from gamma_mind.multi_agent.agent_specs import (
     AGENT_SPECS,
     AGENT_SPECS_ORDERED,
     get_spec,
     get_system_prompt,
 )
-from nvda_agent.multi_agent.agent_specs.schema import (
+from gamma_mind.multi_agent.agent_specs.schema import (
     AgentInstructionSpec,
     FailureBehavior,
     RequiredInput,
 )
-from nvda_agent.multi_agent.schemas.base import EpistemicLabel
+from gamma_mind.multi_agent.schemas.base import EpistemicLabel
 
 
 # ---------------------------------------------------------------------------
@@ -395,33 +395,33 @@ class TestRegistryFunctions:
 class TestBaseAgentIntegration:
     def _make_agent(self, agent_name: str):
         """Construct an agent with a minimal fake registry."""
-        from nvda_agent.multi_agent.tools.base import ToolRegistry
+        from gamma_mind.multi_agent.tools.base import ToolRegistry
 
         registry = ToolRegistry()
 
         if agent_name == "TechnicalAnalysisAgent":
-            from nvda_agent.multi_agent.agents.technical import TechnicalAnalysisAgent
+            from gamma_mind.multi_agent.agents.technical import TechnicalAnalysisAgent
             return TechnicalAnalysisAgent(registry)
         elif agent_name == "OptionsFlowAgent":
-            from nvda_agent.multi_agent.agents.options import OptionsFlowAgent
+            from gamma_mind.multi_agent.agents.options import OptionsFlowAgent
             return OptionsFlowAgent(registry)
         elif agent_name == "MarketDataAgent":
-            from nvda_agent.multi_agent.agents.market_data import MarketDataAgent
+            from gamma_mind.multi_agent.agents.market_data import MarketDataAgent
             return MarketDataAgent(registry)
         elif agent_name == "ForecastAgent":
-            from nvda_agent.multi_agent.agents.forecast import ForecastAgent
+            from gamma_mind.multi_agent.agents.forecast import ForecastAgent
             return ForecastAgent(registry)
         elif agent_name == "RiskAgent":
-            from nvda_agent.multi_agent.agents.risk import RiskAgent
+            from gamma_mind.multi_agent.agents.risk import RiskAgent
             return RiskAgent(registry)
         elif agent_name == "StrategyAgent":
-            from nvda_agent.multi_agent.agents.strategy import StrategyAgent
+            from gamma_mind.multi_agent.agents.strategy import StrategyAgent
             return StrategyAgent(registry)
         elif agent_name == "ReportAgent":
-            from nvda_agent.multi_agent.agents.report import ReportAgent
+            from gamma_mind.multi_agent.agents.report import ReportAgent
             return ReportAgent(registry)
         elif agent_name == "MarketMakerPositioningAgent":
-            from nvda_agent.multi_agent.agents.positioning import MarketMakerPositioningAgent
+            from gamma_mind.multi_agent.agents.positioning import MarketMakerPositioningAgent
             return MarketMakerPositioningAgent(registry)
         raise ValueError(f"Unknown agent: {agent_name}")
 
@@ -441,16 +441,16 @@ class TestBaseAgentIntegration:
         assert len(prompt) > 50
 
     def test_agent_system_prompt_embeds_symbol(self):
-        from nvda_agent.multi_agent.tools.base import ToolRegistry
-        from nvda_agent.multi_agent.agents.technical import TechnicalAnalysisAgent
+        from gamma_mind.multi_agent.tools.base import ToolRegistry
+        from gamma_mind.multi_agent.agents.technical import TechnicalAnalysisAgent
 
         agent = TechnicalAnalysisAgent(ToolRegistry())
         prompt = agent.system_prompt(symbol="TSLA")
         assert "TSLA" in prompt
 
     def test_agent_system_prompt_without_symbol(self):
-        from nvda_agent.multi_agent.tools.base import ToolRegistry
-        from nvda_agent.multi_agent.agents.forecast import ForecastAgent
+        from gamma_mind.multi_agent.tools.base import ToolRegistry
+        from gamma_mind.multi_agent.agents.forecast import ForecastAgent
 
         agent = ForecastAgent(ToolRegistry())
         prompt = agent.system_prompt()

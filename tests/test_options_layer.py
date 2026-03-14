@@ -12,21 +12,21 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from nvda_agent.options_analytics.chain_normalizer import (
+from gamma_mind.options_analytics.chain_normalizer import (
     NormalizedChain,
     NormalizationReport,
     normalize_chain,
 )
-from nvda_agent.options_analytics.concentration import (
+from gamma_mind.options_analytics.concentration import (
     ConcentrationResult,
     compute_all_expirations_concentration,
     compute_concentration,
 )
-from nvda_agent.options_analytics.gamma_exposure import compute_gex
-from nvda_agent.options_analytics.greeks import enrich_chain
-from nvda_agent.options_analytics.narrative import generate_options_narrative
-from nvda_agent.options_analytics.surface import OptionsAnalysisSurface, build_surface
-from nvda_agent.schemas import (
+from gamma_mind.options_analytics.gamma_exposure import compute_gex
+from gamma_mind.options_analytics.greeks import enrich_chain
+from gamma_mind.options_analytics.narrative import generate_options_narrative
+from gamma_mind.options_analytics.surface import OptionsAnalysisSurface, build_surface
+from gamma_mind.schemas import (
     OptionContract,
     OptionType,
     OptionsChain,

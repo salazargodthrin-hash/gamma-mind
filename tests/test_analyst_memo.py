@@ -10,22 +10,22 @@ from datetime import date, datetime, timezone
 import pytest
 
 from tests.conftest import make_chain, make_daily_bars
-from nvda_agent.multi_agent.agents.report import ReportAgent
-from nvda_agent.multi_agent.orchestrator import build_tool_registry
-from nvda_agent.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
-from nvda_agent.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
-from nvda_agent.multi_agent.schemas.market_data import DataQualityReport, MarketDataReport
-from nvda_agent.multi_agent.schemas.options import OptionsFlowReport, OptionsInterpretation, OptionsSnapshot
-from nvda_agent.multi_agent.schemas.positioning import MMPositioningReport, PositioningModel
-from nvda_agent.multi_agent.schemas.risk import RiskFlag, RiskFlagType, RiskReport, RiskSeverity, ScenarioAnalysis
-from nvda_agent.multi_agent.schemas.session import AnalysisSession, DisagreementRecord, DisagreementType
-from nvda_agent.multi_agent.schemas.strategy import StrategyCandidate, StrategyLegDetail, StrategyMetrics, StrategyReport
-from nvda_agent.multi_agent.schemas.technical import (
+from gamma_mind.multi_agent.agents.report import ReportAgent
+from gamma_mind.multi_agent.orchestrator import build_tool_registry
+from gamma_mind.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
+from gamma_mind.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
+from gamma_mind.multi_agent.schemas.market_data import DataQualityReport, MarketDataReport
+from gamma_mind.multi_agent.schemas.options import OptionsFlowReport, OptionsInterpretation, OptionsSnapshot
+from gamma_mind.multi_agent.schemas.positioning import MMPositioningReport, PositioningModel
+from gamma_mind.multi_agent.schemas.risk import RiskFlag, RiskFlagType, RiskReport, RiskSeverity, ScenarioAnalysis
+from gamma_mind.multi_agent.schemas.session import AnalysisSession, DisagreementRecord, DisagreementType
+from gamma_mind.multi_agent.schemas.strategy import StrategyCandidate, StrategyLegDetail, StrategyMetrics, StrategyReport
+from gamma_mind.multi_agent.schemas.technical import (
     TechnicalInterpretation,
     TechnicalReport,
     TechnicalSignalSet,
 )
-from nvda_agent.schemas import StrategyType
+from gamma_mind.schemas import StrategyType
 
 
 # ---------------------------------------------------------------------------
@@ -325,7 +325,7 @@ def _full_run(symbol: str = "NVDA") -> object:
 
 class TestMemoStructure:
     def test_returns_final_report(self):
-        from nvda_agent.multi_agent.schemas.report import FinalReport
+        from gamma_mind.multi_agent.schemas.report import FinalReport
         result = _full_run()
         assert isinstance(result, FinalReport)
 
@@ -648,7 +648,7 @@ class TestSectionTradeIdeas:
     def test_contains_primary_marker(self):
         result = _run_agent(strategy=_strategy())
         s = result.sections[9]
-        assert "★ Primary" in s.content
+        assert "★ Focus setup" in s.content
 
     def test_graceful_fallback_no_strategy(self):
         result = _run_agent()

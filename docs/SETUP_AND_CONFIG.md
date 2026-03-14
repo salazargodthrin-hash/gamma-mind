@@ -24,7 +24,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ```bash
 # Clone
-git clone <repo-url> nvda-agent && cd nvda-agent
+git clone <repo-url> gamma-mind && cd gamma-mind
 
 # Create virtual environment and install all dependencies
 uv sync --extra dev
@@ -69,10 +69,10 @@ SYMBOL=NVDA
 # Obtain at: https://polygon.io/  (TODO: provider not yet implemented)
 POLYGON_API_KEY=
 
-# Tradier — live options chain with server-side Greeks
-# Obtain at: https://tradier.com/  (TODO: provider not yet implemented)
-TRADIER_API_KEY=
-TRADIER_SANDBOX=true   # set to false for live (non-sandbox) data
+# Databento — options chain via OPRA.PILLAR (all US options exchanges)
+# Obtain at: https://databento.com  (new accounts get $125 free credits)
+# Install SDK: pip install databento
+DATABENTO_API_KEY=
 
 # FRED — accurate 13-week T-bill risk-free rate
 # Obtain free key at: https://fred.stlouisfed.org/docs/api/api_key.html
@@ -100,7 +100,7 @@ LOG_LEVEL=INFO             # DEBUG | INFO | WARNING
 
 ### Where settings are defined
 
-All settings are declared in `src/nvda_agent/config.py` using `pydantic-settings`. The
+All settings are declared in `src/gamma_mind/config.py` using `pydantic-settings`. The
 `Settings` class is instantiated once at import time; downstream code reads from
 `settings.polygon_api_key`, `settings.anthropic_api_key`, etc. You can also pass values
 as regular environment variables without a `.env` file (CI/CD usage).
@@ -109,7 +109,7 @@ as regular environment variables without a `.env` file (CI/CD usage).
 
 ## CLI workflows
 
-The primary CLI is `python -m app`. A legacy CLI (`uv run nvda-agent`) also exists but
+The primary CLI is `python -m app`. A legacy CLI (`uv run gamma-mind`) also exists but
 is limited to `run` and `backtest_cmd`.
 
 ### `analyze` — full deterministic analysis
@@ -127,7 +127,7 @@ Runs the full multi-agent pipeline (`MultiAgentOrchestrator`):
 4. **Phase 2** — ForecastAgent synthesises all Phase 1 outputs
 5. **Phase 3** — StrategyAgent (optional), RiskAgent (optional)
 6. **Phase 4** — ReportAgent compiles the 13-section analyst memo
-7. **Memory** — AnalysisMemory saved to `~/.nvda_agent/sessions/NVDA/<session_id>.json`
+7. **Memory** — AnalysisMemory saved to `~/.gamma_mind/sessions/NVDA/<session_id>.json`
 
 Output: structured `OrchestrationResult` plus a Markdown report saved to `REPORT_DIR`.
 
@@ -155,7 +155,7 @@ Falls back automatically to the deterministic pipeline when `ANTHROPIC_API_KEY` 
 ### `backtest_cmd` — walk-forward backtest (legacy CLI)
 
 ```bash
-uv run nvda-agent backtest_cmd --symbol NVDA --months 12
+uv run gamma-mind backtest_cmd --symbol NVDA --months 12
 ```
 
 Walk-forward technical backtest using the scoring model. Options-based strategies are not
@@ -196,7 +196,7 @@ The provider registry automatically selects the richest available provider:
 
 ```
 OHLCV:    Polygon → yfinance
-Options:  Tradier → Polygon → yfinance
+Options:  Polygon → Databento → yfinance
 Rate:     FRED → yfinance ^IRX → config default
 ```
 
@@ -208,7 +208,7 @@ from app.providers.yfinance_provider import (
     YFinanceOptionsProvider,
     YFinanceRateProvider,
 )
-from nvda_agent.multi_agent.orchestrator import MultiAgentOrchestrator
+from gamma_mind.multi_agent.orchestrator import MultiAgentOrchestrator
 
 result = MultiAgentOrchestrator(
     ohlcv_provider=YFinanceOHLCVProvider(),
@@ -220,7 +220,7 @@ result = MultiAgentOrchestrator(
 To add a new provider:
 1. Create a class in `app/providers/` that satisfies the protocol in `app/providers/base.py`
 2. Register it in `app/providers/registry.py` with appropriate precedence logic
-3. Add the credential key to `src/nvda_agent/config.py` and `.env.example`
+3. Add the credential key to `src/gamma_mind/config.py` and `.env.example`
 
 No changes to agents, tools, or analytics modules are required.
 
@@ -231,7 +231,6 @@ No changes to agents, tools, or analytics modules are required.
 | Setting | Dev | Prod |
 |---|---|---|
 | `LOG_LEVEL` | `DEBUG` | `INFO` or `WARNING` |
-| `TRADIER_SANDBOX` | `true` | `false` |
 | `REPORT_DIR` | `reports/` (local) | absolute path or mounted volume |
 | API keys | Optional (free path) | Fill in for data quality |
 | Test command | `pytest tests/ -v` | CI: offline tests only |
@@ -246,13 +245,13 @@ environment variables via `.env` or the shell environment.
 Every completed `analyze` run saves a structured `AnalysisMemory` file:
 
 ```
-~/.nvda_agent/sessions/NVDA/<session_id>.json
+~/.gamma_mind/sessions/NVDA/<session_id>.json
 ```
 
 To inspect saved sessions programmatically:
 
 ```python
-from nvda_agent.multi_agent.memory_store import MemoryStore
+from gamma_mind.multi_agent.memory_store import MemoryStore
 
 store = MemoryStore()
 
@@ -271,7 +270,7 @@ print([h.hypothesis for h in memory.hypotheses])
 memory = store.load("NVDA", "abc123-session-id")
 ```
 
-The default storage directory (`~/.nvda_agent/sessions/`) can be overridden:
+The default storage directory (`~/.gamma_mind/sessions/`) can be overridden:
 
 ```python
 store = MemoryStore(base_dir="/path/to/custom/dir")
@@ -285,7 +284,7 @@ Every reasoning agent has a formal `AgentInstructionSpec` that defines its role,
 allowed tools, and constraints. These are accessible at runtime:
 
 ```python
-from nvda_agent.multi_agent.agent_specs import get_spec, get_system_prompt
+from gamma_mind.multi_agent.agent_specs import get_spec, get_system_prompt
 
 spec = get_spec("TechnicalAnalysisAgent")
 print(spec.role)
@@ -296,7 +295,7 @@ prompt = get_system_prompt("ForecastAgent", symbol="NVDA")
 print(prompt)
 ```
 
-Specs are defined in `src/nvda_agent/multi_agent/agent_specs/` — one file per agent.
+Specs are defined in `src/gamma_mind/multi_agent/agent_specs/` — one file per agent.
 To modify an agent's behaviour, edit its spec file; no Python logic changes are required
 for changes that only affect role description, goals, or constraints.
 
@@ -306,7 +305,7 @@ for changes that only affect role description, goals, or constraints.
 
 | Problem | Cause | Fix |
 |---|---|---|
-| `ModuleNotFoundError: nvda_agent` | Not installed or wrong Python | Run `uv sync` or add `src/` to `PYTHONPATH` |
+| `ModuleNotFoundError: gamma_mind` | Not installed or wrong Python | Run `uv sync` or add `src/` to `PYTHONPATH` |
 | `ModuleNotFoundError: app` | Same | Add `.` to `PYTHONPATH`; pyproject.toml sets `pythonpath = ["src", "."]` |
 | `DataUnavailableError` on options | yfinance rate limit or delisted ticker | Wait 60 s and retry; try `--no-options` flag |
 | `CredentialsMissingError` | Key set in `.env` but not loaded | Check `.env` is in the repo root; check key name spelling |

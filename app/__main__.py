@@ -1,4 +1,4 @@
-"""python -m app  –  NVDA trading research agent CLI.
+"""python -m app  –  GammaMind CLI.
 
 Commands:
     analyze       Full multi-signal analysis for a given horizon.
@@ -17,30 +17,28 @@ Examples:
 
 from __future__ import annotations
 
-import json
 import logging
-import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
-from rich.text import Text
 
 from app import __version__
 from app.orchestrator import AnalysisOrchestrator
-from nvda_agent.agent import ResearchOrchestrator
-from nvda_agent.agent.views import ResearchNote
-from nvda_agent.config import settings
-from nvda_agent.report.generator import save_report
+from gamma_mind.agent import ResearchOrchestrator
+from gamma_mind.agent.views import ResearchNote
+from gamma_mind.compliance import RESEARCH_DISCLAIMER, STRATEGY_DISCLAIMER
+from gamma_mind.config import settings
+from gamma_mind.report.generator import save_report
+from gamma_mind.schemas import ForecastResult, StrategyProposal
 
 app = typer.Typer(
     name="app",
     help=(
-        "NVDA trading research agent  |  "
+        "GammaMind — options-aware equity research agent  |  "
         "python -m app <command> [options]  |  "
         "Educational/research use only — not financial advice."
     ),
@@ -93,16 +91,29 @@ def _print_banner(symbol: str, command: str) -> None:
         Panel.fit(
             f"[bold white]{symbol}[/bold white]  [dim]·[/dim]  "
             f"[cyan]{command}[/cyan]  [dim]·[/dim]  "
-            f"[dim]nvda-agent v{__version__}[/dim]",
+            f"[dim]GammaMind v{__version__}[/dim]",
             subtitle="[dim]Educational/research use only — not financial advice[/dim]",
         )
     )
 
 
-def _print_forecast_table(forecast: "ForecastResult", symbol: str) -> None:  # type: ignore[name-defined]
-    from nvda_agent.schemas import Bias
+def _print_disclaimer(text: str, *, title: str = "Disclaimer") -> None:
+    console.print()
+    console.print(
+        Panel.fit(
+            text,
+            title=title,
+            border_style="yellow",
+        )
+    )
 
-    t = Table(title=f"[bold]{symbol} Forecast[/bold]", show_header=True, header_style="bold cyan")
+
+def _print_forecast_table(forecast: ForecastResult, symbol: str) -> None:
+    t = Table(
+        title=f"[bold]{symbol} Forecast[/bold]",
+        show_header=True,
+        header_style="bold cyan",
+    )
     t.add_column("Metric")
     t.add_column("Value", justify="right")
     t.add_column("Details")
@@ -131,18 +142,42 @@ def _print_forecast_table(forecast: "ForecastResult", symbol: str) -> None:  # t
         "",
     )
     t.add_row("", "", "")
-    t.add_row("Composite Score", f"{forecast.composite_score:+.3f}", "−1 bearish ↔ +1 bullish")
-    t.add_row("  Technical",     f"{forecast.technical_score:+.3f}", f"weight {forecast.technical_weight:.0%}")
-    t.add_row("  Options",       f"{forecast.options_score:+.3f}",   f"weight {forecast.options_weight:.0%}")
-    t.add_row("  Regime",        f"{forecast.regime_score:+.3f}",    f"weight {forecast.regime_weight:.0%}")
+    t.add_row(
+        "Composite Score",
+        f"{forecast.composite_score:+.3f}",
+        "−1 bearish ↔ +1 bullish",
+    )
+    t.add_row(
+        "  Technical",
+        f"{forecast.technical_score:+.3f}",
+        f"weight {forecast.technical_weight:.0%}",
+    )
+    t.add_row(
+        "  Options",
+        f"{forecast.options_score:+.3f}",
+        f"weight {forecast.options_weight:.0%}",
+    )
+    t.add_row(
+        "  Regime",
+        f"{forecast.regime_score:+.3f}",
+        f"weight {forecast.regime_weight:.0%}",
+    )
     t.add_row("", "", "")
-    t.add_row("Bull Invalidation", f"${forecast.bull_invalidation:.2f}", "close below → thesis broken")
-    t.add_row("Bear Invalidation", f"${forecast.bear_invalidation:.2f}", "close above → thesis broken")
+    t.add_row(
+        "Bull Invalidation",
+        f"${forecast.bull_invalidation:.2f}",
+        "close below → thesis broken",
+    )
+    t.add_row(
+        "Bear Invalidation",
+        f"${forecast.bear_invalidation:.2f}",
+        "close above → thesis broken",
+    )
     console.print()
     console.print(t)
 
 
-def _print_key_levels(forecast: "ForecastResult") -> None:  # type: ignore[name-defined]
+def _print_key_levels(forecast: ForecastResult) -> None:
     if not forecast.key_levels:
         return
     t = Table(title="Key Levels", show_header=True, header_style="bold magenta")
@@ -150,7 +185,7 @@ def _print_key_levels(forecast: "ForecastResult") -> None:  # type: ignore[name-
     t.add_column("Type")
     t.add_column("Strength", justify="right")
     t.add_column("Description")
-    for lvl in sorted(forecast.key_levels, key=lambda l: l.price):
+    for lvl in sorted(forecast.key_levels, key=lambda level: level.price):
         t.add_row(
             f"${lvl.price:.2f}",
             lvl.level_type.replace("_", " ").title(),
@@ -161,11 +196,12 @@ def _print_key_levels(forecast: "ForecastResult") -> None:  # type: ignore[name-
     console.print(t)
 
 
-def _print_strategies(strategies: list) -> None:
+def _print_strategies(strategies: list[StrategyProposal]) -> None:
     if not strategies:
         return
     console.print()
-    console.rule("[bold]Strategy Proposals[/bold]")
+    console.rule("[bold]Illustrative Strategy Setups[/bold]")
+    _print_disclaimer(STRATEGY_DISCLAIMER, title="Strategy Disclaimer")
     for i, s in enumerate(strategies, 1):
         if s.avoid:
             console.print(
@@ -182,7 +218,7 @@ def _print_strategies(strategies: list) -> None:
     console.print()
 
 
-def _print_bull_bear(forecast: "ForecastResult") -> None:  # type: ignore[name-defined]
+def _print_bull_bear(forecast: ForecastResult) -> None:
     console.print()
     console.rule("[bold]Bull / Bear Case[/bold]")
     console.print(f"[green]Bull:[/green] {forecast.bull_case}")
@@ -229,8 +265,10 @@ def analyze(
     horizon_days = _parse_horizon(horizon)
     _print_banner(ticker, f"analyze  horizon={horizon}")
 
-    console.print(f"[dim]Horizon: {horizon_days} calendar days  |  "
-                  f"Options: {'off' if no_options else 'on'}[/dim]\n")
+    console.print(
+        f"[dim]Horizon: {horizon_days} calendar days  |  "
+        f"Options: {'off' if no_options else 'on'}[/dim]\n"
+    )
 
     try:
         orch = AnalysisOrchestrator()
@@ -262,8 +300,10 @@ def analyze(
 
     if save_json:
         try:
-            from nvda_agent.report.generator import save_report as _sr
-            p = Path(output) / f"{ticker}_{datetime.now(tz=timezone.utc).strftime('%Y%m%d_%H%M')}.json"
+            p = (
+                Path(output)
+                / f"{ticker}_{datetime.now(tz=UTC).strftime('%Y%m%d_%H%M')}.json"
+            )
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(report.model_dump_json(indent=2), encoding="utf-8")
             console.print(f"[green]✓[/green] JSON snapshot → [bold]{p}[/bold]")
@@ -278,6 +318,8 @@ def analyze(
 
 def _print_research_note(note: ResearchNote, symbol: str) -> None:
     """Print a ResearchNote as a Rich summary table."""
+    _print_disclaimer(note.disclaimer, title="Research Disclaimer")
+
     # Executive summary
     if note.executive_summary:
         console.print()
@@ -365,7 +407,8 @@ def _print_research_note(note: ResearchNote, symbol: str) -> None:
     # Strategy suggestions
     if note.strategy_suggestions:
         console.print()
-        console.rule("[bold]Strategy Proposals[/bold]")
+        console.rule("[bold]Illustrative Strategy Setups[/bold]")
+        _print_disclaimer(note.strategy_disclaimer, title="Strategy Disclaimer")
         for i, s in enumerate(note.strategy_suggestions, 1):
             avoid = s.get("avoid", False)
             stype = s.get("strategy_type", "").replace("_", " ").upper()
@@ -384,12 +427,12 @@ def _print_research_note(note: ResearchNote, symbol: str) -> None:
 
 def _save_research_note_md(note: ResearchNote, output_dir: str, symbol: str) -> Path:
     """Save a ResearchNote as a Markdown file."""
-    from datetime import datetime, timezone
-
     lines = [
         f"# {symbol} Research Note",
-        f"*Generated: {datetime.now(tz=timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}*",
+        f"*Generated: {datetime.now(tz=UTC).strftime('%Y-%m-%d %H:%M UTC')}*",
         f"*Model: {note.model_used}*",
+        "",
+        f"> **DISCLAIMER**: {note.disclaimer}",
         "",
         "## Executive Summary",
         *(f"- {b}" for b in note.executive_summary),
@@ -433,14 +476,34 @@ def _save_research_note_md(note: ResearchNote, output_dir: str, symbol: str) -> 
             "",
         ]
 
+    if note.strategy_suggestions:
+        lines += [
+            "## Illustrative Strategy Setups",
+            f"> **DISCLAIMER**: {note.strategy_disclaimer}",
+            "",
+        ]
+        for idx, s in enumerate(note.strategy_suggestions, 1):
+            stype = s.get("strategy_type", "strategy").replace("_", " ").upper()
+            lines.append(f"### {idx}. {stype}")
+            if s.get("avoid"):
+                lines.append(f"- Status: Avoid")
+                if s.get("avoid_reason"):
+                    lines.append(f"- Reason: {s['avoid_reason']}")
+            else:
+                if s.get("rationale"):
+                    lines.append(f"- Rationale: {s['rationale']}")
+                if "conviction" in s:
+                    lines.append(f"- Conviction: {s['conviction']:.0%}")
+            lines.append("")
+
     lines += [
         "---",
-        "*Educational/research use only — not financial advice.*",
+        f"*{note.disclaimer or RESEARCH_DISCLAIMER}*",
     ]
 
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now(tz=timezone.utc).strftime("%Y%m%d_%H%M")
+    ts = datetime.now(tz=UTC).strftime("%Y%m%d_%H%M")
     report_path = output / f"{symbol}_research_{ts}.md"
     report_path.write_text("\n".join(lines), encoding="utf-8")
     return report_path
@@ -561,6 +624,154 @@ def weekly_close(
 
 
 # ---------------------------------------------------------------------------
+# Command group: doctor
+# ---------------------------------------------------------------------------
+
+doctor = typer.Typer(
+    name="doctor",
+    help="Diagnose system configuration and connectivity.",
+    add_completion=False,
+)
+app.add_typer(doctor, name="doctor")
+
+
+@doctor.command(name="llm")
+def doctor_llm(
+    model: str = typer.Option(
+        "",
+        "--model", "-m",
+        help="Model name to use for capability check (default: reads AGENT_SPECIALIST_MODEL).",
+    ),
+    skip_capabilities: bool = typer.Option(
+        False,
+        "--skip-capabilities",
+        help="Skip the tool-use capability probe (faster, no token cost).",
+    ),
+) -> None:
+    """Verify LLM provider configuration, authentication, and tool-use capabilities.
+
+    Reads provider settings from your .env file and runs two checks:
+
+    \\b
+    1. Auth check   — sends a minimal request to confirm the API key is valid.
+    2. Capabilities — sends a tiny tool-use probe to confirm the model supports
+                      function/tool calling (required for agent mode).
+
+    Examples:
+        python -m app doctor llm
+        python -m app doctor llm --model gpt-4o
+        python -m app doctor llm --skip-capabilities
+    """
+    from gamma_mind.agent.llm_provider import (
+        AnthropicLLMProvider,
+        OpenAICompatibleLLMProvider,
+        build_llm_provider_from_settings,
+    )
+
+    console.print()
+    console.rule("[bold cyan]LLM Provider Diagnostics[/bold cyan]")
+
+    # ── 1. Configuration summary ──────────────────────────────────────
+    t = Table(title="Configuration", show_header=True, header_style="bold cyan")
+    t.add_column("Setting")
+    t.add_column("Value")
+
+    provider_type = settings.llm_provider or "(auto-detect)"
+    base_url = settings.llm_base_url or "(none)"
+    api_key_generic = settings.llm_api_key
+    api_key_anthropic = settings.anthropic_api_key
+    api_key_openai = settings.openai_api_key
+    openai_base_url = settings.openai_base_url or "(none)"
+
+    def _mask(key: str) -> str:
+        if not key:
+            return "[dim](not set)[/dim]"
+        return f"[green]{'*' * 8}{key[-4:]}[/green]"
+
+    active_key = api_key_generic or api_key_openai or api_key_anthropic
+    active_key_source = (
+        "LLM_API_KEY" if api_key_generic else
+        "OPENAI_API_KEY" if api_key_openai else
+        "ANTHROPIC_API_KEY" if api_key_anthropic else
+        "(none)"
+    )
+
+    t.add_row("LLM_PROVIDER", provider_type)
+    t.add_row("LLM_BASE_URL", base_url)
+    t.add_row("OPENAI_BASE_URL", openai_base_url)
+    t.add_row("API key source", active_key_source)
+    t.add_row("API key", _mask(active_key))
+    t.add_row("LLM_TIMEOUT", f"{settings.llm_timeout}s")
+    t.add_row("LLM_MAX_RETRIES", str(settings.llm_max_retries))
+    t.add_row("Orchestrator model", settings.agent_orchestrator_model)
+    t.add_row("Specialist model", settings.agent_specialist_model)
+    console.print(t)
+
+    # ── 2. Build provider ─────────────────────────────────────────────
+    console.print()
+    provider = build_llm_provider_from_settings(settings)
+
+    if provider is None:
+        console.print(
+            "[yellow]⚠[/yellow]  No LLM credentials configured — "
+            "agent mode will fall back to the deterministic pipeline.\n\n"
+            "[dim]To enable agent mode, set one of:\n"
+            "  ANTHROPIC_API_KEY=sk-ant-...            (Anthropic Claude)\n"
+            "  OPENAI_API_KEY=sk-...                   (OpenAI)\n"
+            "  LLM_PROVIDER=openai_compatible LLM_BASE_URL=http://localhost:11434/v1 LLM_API_KEY=ollama  (local)\n"
+            "in your .env file.[/dim]"
+        )
+        raise typer.Exit(code=0)
+
+    ptype = (
+        "Anthropic" if isinstance(provider, AnthropicLLMProvider) else
+        "OpenAI-compatible" if isinstance(provider, OpenAICompatibleLLMProvider) else
+        type(provider).__name__
+    )
+    console.print(f"[green]✓[/green]  Provider built: [bold]{ptype}[/bold]")
+
+    # ── 3. Auth check ─────────────────────────────────────────────────
+    console.print()
+    console.print("[cyan]Checking authentication…[/cyan]")
+    with console.status("[cyan]Sending auth probe…[/cyan]"):
+        ok, msg = provider.verify_auth()  # type: ignore[attr-defined]
+
+    if ok:
+        console.print(f"[green]✓[/green]  Auth: {msg}")
+    else:
+        console.print(f"[red]✗[/red]  Auth failed: {msg}")
+        console.print(
+            "\n[dim]Check that your API key is correct and the endpoint is reachable.[/dim]"
+        )
+        raise typer.Exit(code=1)
+
+    # ── 4. Capabilities check ─────────────────────────────────────────
+    if not skip_capabilities:
+        check_model = model or settings.agent_specialist_model
+        console.print()
+        console.print(f"[cyan]Checking tool-use capabilities for model [bold]{check_model}[/bold]…[/cyan]")
+        with console.status("[cyan]Sending capability probe…[/cyan]"):
+            cap_ok, cap_msg = provider.verify_capabilities(check_model)  # type: ignore[attr-defined]
+
+        if cap_ok:
+            console.print(f"[green]✓[/green]  Capabilities: {cap_msg}")
+        else:
+            console.print(f"[red]✗[/red]  Capabilities: {cap_msg}")
+            console.print(
+                "\n[dim]The model may not support tool/function calling. "
+                "Agent mode requires tool-use support. "
+                "Try a different model with --model.[/dim]"
+            )
+            raise typer.Exit(code=1)
+
+    console.print()
+    console.print("[bold green]✓  All checks passed — agent mode is ready.[/bold green]")
+    console.print(
+        f"\n[dim]Run [bold]python -m app research --ticker NVDA[/bold] to start an LLM research session.[/dim]"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Version flag
 # ---------------------------------------------------------------------------
 
@@ -568,12 +779,12 @@ def weekly_close(
 @app.callback(invoke_without_command=True)
 def main(
     ctx: typer.Context,
-    version: Optional[bool] = typer.Option(
+    version: bool | None = typer.Option(
         None, "--version", "-V", is_eager=True, help="Show version and exit."
     ),
 ) -> None:
     if version:
-        console.print(f"nvda-agent app v{__version__}")
+        console.print(f"GammaMind v{__version__}")
         raise typer.Exit()
     if ctx.invoked_subcommand is None:
         console.print(ctx.get_help())

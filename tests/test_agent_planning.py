@@ -13,24 +13,24 @@ from unittest.mock import MagicMock
 import pytest
 
 from tests.conftest import make_chain, make_daily_bars
-from nvda_agent.multi_agent.agents.forecast import ForecastAgent
-from nvda_agent.multi_agent.agents.market_data import MarketDataAgent
-from nvda_agent.multi_agent.agents.options import OptionsFlowAgent
-from nvda_agent.multi_agent.agents.positioning import MarketMakerPositioningAgent
-from nvda_agent.multi_agent.agents.risk import RiskAgent
-from nvda_agent.multi_agent.agents.strategy import StrategyAgent
-from nvda_agent.multi_agent.agents.technical import TechnicalAnalysisAgent
-from nvda_agent.multi_agent.orchestrator import MultiAgentOrchestrator, build_tool_registry
-from nvda_agent.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
-from nvda_agent.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
-from nvda_agent.multi_agent.schemas.market_data import DataQualityReport, MarketDataReport
-from nvda_agent.multi_agent.schemas.options import OptionsFlowReport, OptionsInterpretation, OptionsSnapshot
-from nvda_agent.multi_agent.schemas.plan import AgentPlan, EvidenceItem, NextStepType
-from nvda_agent.multi_agent.schemas.positioning import MMPositioningReport, PositioningModel
-from nvda_agent.multi_agent.schemas.risk import RiskReport
-from nvda_agent.multi_agent.schemas.session import AnalysisSession
-from nvda_agent.multi_agent.schemas.strategy import StrategyReport
-from nvda_agent.multi_agent.schemas.technical import (
+from gamma_mind.multi_agent.agents.forecast import ForecastAgent
+from gamma_mind.multi_agent.agents.market_data import MarketDataAgent
+from gamma_mind.multi_agent.agents.options import OptionsFlowAgent
+from gamma_mind.multi_agent.agents.positioning import MarketMakerPositioningAgent
+from gamma_mind.multi_agent.agents.risk import RiskAgent
+from gamma_mind.multi_agent.agents.strategy import StrategyAgent
+from gamma_mind.multi_agent.agents.technical import TechnicalAnalysisAgent
+from gamma_mind.multi_agent.orchestrator import MultiAgentOrchestrator, build_tool_registry
+from gamma_mind.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
+from gamma_mind.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
+from gamma_mind.multi_agent.schemas.market_data import DataQualityReport, MarketDataReport
+from gamma_mind.multi_agent.schemas.options import OptionsFlowReport, OptionsInterpretation, OptionsSnapshot
+from gamma_mind.multi_agent.schemas.plan import AgentPlan, EvidenceItem, NextStepType
+from gamma_mind.multi_agent.schemas.positioning import MMPositioningReport, PositioningModel
+from gamma_mind.multi_agent.schemas.risk import RiskReport
+from gamma_mind.multi_agent.schemas.session import AnalysisSession
+from gamma_mind.multi_agent.schemas.strategy import StrategyReport
+from gamma_mind.multi_agent.schemas.technical import (
     TechnicalInterpretation,
     TechnicalReport,
     TechnicalSignalSet,
@@ -338,7 +338,7 @@ class TestTechnicalAgentPlan:
         def _capped_interpret(s):
             result = original_interpret(s)
             # Force confidence_capped=True by monkey-patching
-            from nvda_agent.multi_agent.schemas.technical import TechnicalInterpretation
+            from gamma_mind.multi_agent.schemas.technical import TechnicalInterpretation
             return TechnicalInterpretation(
                 bias=result.bias,
                 raw_score=result.raw_score,
@@ -469,7 +469,7 @@ class TestForecastAgentPlan:
 
     def test_forecast_plan_high_penalty_requests_risk(self):
         """Session with penalty > 0.20 → plan.next_agent_request == 'RiskAgent'."""
-        from nvda_agent.multi_agent.schemas.session import DisagreementRecord, DisagreementType
+        from gamma_mind.multi_agent.schemas.session import DisagreementRecord, DisagreementType
 
         registry = _make_registry(n_bars=90)
         agent = ForecastAgent(registry)
@@ -636,7 +636,7 @@ class TestOrchestratorAgentPlans:
 
     def test_orchestrator_processes_agent_request(self):
         """If an agent's plan has AGENT_REQUEST for RiskAgent, orchestrator adds follow-up spec."""
-        from nvda_agent.multi_agent.schemas.orchestration import AgentSpecStatus
+        from gamma_mind.multi_agent.schemas.orchestration import AgentSpecStatus
 
         # Use a low-confidence scenario: ForecastAgent's plan should request RiskAgent
         # when penalty is high. We simulate this with a session that has high disagreement penalty.
@@ -644,13 +644,13 @@ class TestOrchestratorAgentPlans:
         # We simply verify that if the plan says AGENT_REQUEST, the orchestrator can handle it.
 
         # Build a plan that has an AGENT_REQUEST from TechnicalAnalysisAgent for RiskAgent
-        from nvda_agent.multi_agent.schemas.orchestration import (
+        from gamma_mind.multi_agent.schemas.orchestration import (
             OrchestrationPlan,
             AnalysisObjective,
             AnalysisFocus,
             AgentSpec,
         )
-        from nvda_agent.multi_agent.schemas.plan import AgentPlan, NextStepType
+        from gamma_mind.multi_agent.schemas.plan import AgentPlan, NextStepType
 
         agent_plan = AgentPlan(
             agent_name="TechnicalAnalysisAgent",

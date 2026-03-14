@@ -12,11 +12,11 @@ from typing import Any, Optional
 import pytest
 
 from tests.conftest import make_chain, make_daily_bars
-from nvda_agent.multi_agent.orchestrator import MultiAgentOrchestrator, build_tool_registry
-from nvda_agent.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
-from nvda_agent.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
-from nvda_agent.multi_agent.schemas.market_data import DataQualityReport, MarketDataReport
-from nvda_agent.multi_agent.schemas.orchestration import (
+from gamma_mind.multi_agent.orchestrator import MultiAgentOrchestrator, build_tool_registry
+from gamma_mind.multi_agent.schemas.base import AgentSignal, ConfidenceScore, EpistemicLabel
+from gamma_mind.multi_agent.schemas.forecast import ForecastReport, PriceTargets, SignalContributions
+from gamma_mind.multi_agent.schemas.market_data import DataQualityReport, MarketDataReport
+from gamma_mind.multi_agent.schemas.orchestration import (
     AgentSpec,
     AgentSpecStatus,
     AnalysisFocus,
@@ -29,10 +29,10 @@ from nvda_agent.multi_agent.schemas.orchestration import (
     InformationGap,
     OrchestrationPlan,
 )
-from nvda_agent.multi_agent.schemas.report import FinalReport
-from nvda_agent.multi_agent.schemas.risk import RiskFlag, RiskFlagType, RiskReport, RiskSeverity
-from nvda_agent.multi_agent.schemas.session import AnalysisSession
-from nvda_agent.multi_agent.schemas.technical import TechnicalInterpretation, TechnicalReport
+from gamma_mind.multi_agent.schemas.report import FinalReport
+from gamma_mind.multi_agent.schemas.risk import RiskFlag, RiskFlagType, RiskReport, RiskSeverity
+from gamma_mind.multi_agent.schemas.session import AnalysisSession
+from gamma_mind.multi_agent.schemas.technical import TechnicalInterpretation, TechnicalReport
 
 
 # ---------------------------------------------------------------------------
